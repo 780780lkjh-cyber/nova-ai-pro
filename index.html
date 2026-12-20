@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>مرکز پلتفرم‌های هوش مصنوعی</title>
-<meta name="description" content="مرکز فارسی پلتفرم‌های هوش مصنوعی: انتقال پرامپت، مقایسهٔ خروجی‌ها و یادداشت پروژه‌ها، بدون ورود و بدون کلید API.">
+<meta name="description" content="مرکز فارسی پلتفرم‌های هوش مصنوعی: انتقال پرامپت، پرامپت تصویر و ویدیو، مقایسهٔ خروجی‌ها و یادداشت پروژه‌ها، بدون ورود و بدون کلید API.">
+<meta name="theme-color" content="#0B7A66">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
 <style>
 /* Layout: compact top bar with a tab strip, one working column that widens to a two-pane grid. Calm green-gray neutrals, one teal accent. */
@@ -130,14 +134,22 @@ const P=[
  {id:'emergent',name:'Emergent',mono:'EM',hue:190,url:'https://emergent.sh',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Emergent',api:NOAPI,features:['ساخت اپ از روی پرامپت'],limits:'در سایت ببینید'},
  {id:'rork',name:'Rork',mono:'RK',hue:300,url:'https://rork.com',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Rork',api:NOAPI,features:['ساخت اپ موبایل از روی پرامپت'],limits:'در سایت ببینید'},
  {id:'anything',name:'Anything',mono:'AN',hue:90,url:'https://www.anything.com',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Anything',api:NOAPI,features:['ساخت اپ از روی پرامپت'],limits:'در سایت ببینید'},
- {id:'hf',name:'Hugging Face',mono:'HF',hue:52,url:'https://huggingface.co',kind:'chat',badges:['api','oauth','manual'],auth:'ورود وب. OAuth برای اپ‌ها و توکن دسترسی در تنظیمات حساب',api:'دارد (Inference و Hub). این نسخه از آن استفاده نمی‌کند',features:['مدل‌ها','Spaces','دیتاست‌ها','Inference'],limits:'بسته به مدل و پلن'}
+ {id:'hf',name:'Hugging Face',mono:'HF',hue:52,url:'https://huggingface.co',kind:'chat',badges:['api','oauth','manual'],auth:'ورود وب. OAuth برای اپ‌ها و توکن دسترسی در تنظیمات حساب',api:'دارد (Inference و Hub). این نسخه از آن استفاده نمی‌کند',features:['مدل‌ها','Spaces','دیتاست‌ها','Inference'],limits:'بسته به مدل و پلن'},
+ {id:'midjourney',name:'Midjourney',mono:'MJ',hue:265,url:'https://www.midjourney.com',kind:'image',badges:['launcher','manual','unsupported','paid'],auth:'ورود مستقیم در وب‌سایت Midjourney',api:NOAPI,features:['ساخت تصویر از متن'],limits:'اشتراک پولی. در سایت ببینید'},
+ {id:'ideogram',name:'Ideogram',mono:'ID',hue:330,url:'https://ideogram.ai',kind:'image',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Ideogram',api:NOAPI,features:['ساخت تصویر','نوشتن متن داخل تصویر'],limits:'بسته به پلن. در سایت ببینید'},
+ {id:'leonardo',name:'Leonardo.Ai',mono:'LE',hue:35,url:'https://leonardo.ai',kind:'image',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Leonardo',api:NOAPI,features:['ساخت تصویر','ویرایش تصویر'],limits:'بسته به پلن. در سایت ببینید'},
+ {id:'firefly',name:'Adobe Firefly',mono:'FF',hue:5,url:'https://firefly.adobe.com',kind:'image',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم با حساب Adobe',api:NOAPI,features:['ساخت تصویر','ویرایش تصویر'],limits:'بسته به پلن. در سایت ببینید'},
+ {id:'runway',name:'Runway',mono:'RW',hue:150,url:'https://runwayml.com',kind:'video',badges:['launcher','manual','unsupported','paid'],auth:'ورود مستقیم در وب‌سایت Runway',api:NOAPI,features:['ساخت ویدیو از متن یا تصویر'],limits:'اعتبار ماهانه بسته به پلن'},
+ {id:'pika',name:'Pika',mono:'PK',hue:85,url:'https://pika.art',kind:'video',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Pika',api:NOAPI,features:['ساخت ویدیوی کوتاه'],limits:'بسته به پلن. در سایت ببینید'},
+ {id:'kling',name:'Kling',mono:'KL',hue:200,url:'https://klingai.com',kind:'video',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Kling',api:NOAPI,features:['ساخت ویدیو از متن یا تصویر'],limits:'بسته به پلن. در سایت ببینید'},
+ {id:'luma',name:'Luma Dream Machine',mono:'LU',hue:290,url:'https://lumalabs.ai',kind:'video',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Luma',api:NOAPI,features:['ساخت ویدیو از متن یا تصویر'],limits:'بسته به پلن. در سایت ببینید'}
 ];
 const STACK={v0:'React + Tailwind CSS + shadcn/ui',bolt:'Vite + React + TypeScript',lovable:'React + TypeScript + Tailwind; add a backend only if the brief needs one',replit:'Pick the simplest stack that fits and list the files you plan to create',firebase:'Use Firebase services (Auth, Firestore) only if the brief needs a backend',rork:'Target: mobile app',emergent:'Pick a sensible stack for the brief',anything:'Pick a sensible stack for the brief'};
-const TABS=[['workspace','فضای کار Claude'],['platforms','پلتفرم‌ها'],['transfer','انتقال پرامپت'],['compare','مقایسه'],['projects','پروژه‌های خارجی'],['settings','تنظیمات']];
+const TABS=[['workspace','فضای کار Claude'],['platforms','پلتفرم‌ها'],['transfer','انتقال پرامپت'],['media','تصویر و ویدیو'],['compare','مقایسه'],['projects','پروژه‌های خارجی'],['settings','تنظیمات']];
 
 const KEY='nova-ai-hub-v1';
 let mem=null;
-const DEF=()=>({conns:{},custom:[],projects:[],prompts:[],cmp:{prompt:'',sel:[],cols:{}},chat:[],convs:[],wsdraft:'',tier:'default',t:{orig:'',tr:'',dest:'openai',lang:'fa',struct:true},theme:'',filter:'all'});
+const DEF=()=>({conns:{},custom:[],projects:[],prompts:[],cmp:{prompt:'',sel:[],cols:{}},chat:[],convs:[],wsdraft:'',tier:'default',t:{orig:'',tr:'',dest:'openai',lang:'fa',struct:true,ar:'16:9',style:'cinematic',dur:'5',cam:'slow dolly in'},theme:'',filter:'all'});
 function load(){let o=null;try{const r=localStorage.getItem(KEY);if(r)o=JSON.parse(r)}catch(e){}if(!o)o=mem;return Object.assign(DEF(),o||{})}
 let S=load();
 const ui={tab:'workspace',confirm:null,busy:false,ctl:null};
@@ -225,19 +237,29 @@ async function cask(btn){
   (S.cmp.cols.claude=S.cmp.cols.claude||{}).text=ta.value;save();btn.disabled=false;
 }
 V.platforms=()=>{
-  const f=S.filter;const F=[['all','همه'],['api','API رسمی'],['oauth','OAuth'],['launcher','فقط لانچر'],['builtin','بدون ورود']];
-  const l=all().filter(p=>f==='all'||p.badges.includes(f));
+  const f=S.filter;const F=[['all','همه'],['api','API رسمی'],['oauth','OAuth'],['launcher','فقط لانچر'],['builtin','بدون ورود'],['image','تصویر'],['video','ویدیو']];
+  const l=all().filter(p=>f==='all'||((f==='image'||f==='video')?p.kind===f:p.badges.includes(f)));
   return `<div><h2>پلتفرم‌های موجود</h2><p class="sub">برچسب‌ها نشان می‌دهند هر سرویس چه نوع یکپارچگی رسمی دارد. اطلاعات API ممکن است تغییر کرده باشد، پیش از تکیه بر آن مستندات رسمی را ببینید.</p></div>
   <div class="chips" role="group" aria-label="فیلتر">${F.map(x=>`<button class="chip" data-act="filter" data-id="${x[0]}" aria-pressed="${f===x[0]}">${x[1]}</button>`).join('')}</div>
   <div class="grid">${l.map(card).join('')||'<div class="empty">موردی پیدا نشد.</div>'}</div>
   <details class="card"><summary>افزودن سرویس دیگر</summary><div class="stack" style="margin-top:10px"><label>نام سرویس<input id="cu-name" maxlength="40"></label><label>آدرس سایت رسمی<input id="cu-url" class="mono" placeholder="https://" maxlength="200"></label><div><button class="btn primary" data-act="addcustom">افزودن</button></div></div></details>`;
 };
-function optimize(p,o,tr,lang,struct){
+function optimize(p,o,tr,lang,struct,t){
+  t=t||{};
   o=o.trim();tr=tr.trim();if(!o&&!tr)return'';
   const L={fa:'Reply in Persian (Farsi).',en:'Reply in English.',both:'Reply in English, then add a short Persian summary.'}[lang];
   const fa=/[\u0600-\u06FF]/.test(o);
   const brief=tr?`${tr}\n\n(Original Persian brief, for reference:)\n${o}`:(fa?`${o}\n\n(The brief above is in Persian. Interpret it faithfully and keep its intent.)`:o);
   if(!struct)return`${brief}\n\n${L}`;
+  if(p.kind==='image'||p.kind==='video'){
+    const sub=tr||o,ar=t.ar||'16:9',st=t.style||'cinematic';
+    if(p.kind==='image'){
+      if(p.id==='midjourney')return`${sub}, ${st}, highly detailed, natural lighting --ar ${ar}`;
+      return`${sub}\n\nStyle: ${st}\nAspect ratio: ${ar}\nLighting and composition: natural light, clear focal point, balanced framing\nAvoid: blur, watermark, distorted hands, unreadable text`;
+    }
+    const dur=t.dur||'5',cam=t.cam||'slow dolly in';
+    return`${sub}\n\nStyle: ${st}\nCamera: ${cam}\nDuration: ${dur} seconds\nAspect ratio: ${ar}\nMotion: smooth and natural, consistent subject and lighting throughout\nAvoid: flicker, morphing faces, text artifacts, watermark`;
+  }
   if(p.id==='claude')return`<task>\n${brief}\n</task>\n\n<requirements>\n- ${L}\n- Ask a short question first if something important is unclear.\n</requirements>`;
   if(p.id==='hf')return`${brief}\n\n${L}`;
   if(p.kind==='builder'){
@@ -257,11 +279,18 @@ V.transfer=()=>{
       <label>پلتفرم مقصد<select id="t-dest" data-f="t-dest">${all().map(p=>`<option value="${p.id}" ${p.id===t.dest?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label>زبان پاسخ<select id="t-lang" data-f="t-lang">${[['fa','فارسی'],['en','English'],['both','English و خلاصهٔ فارسی']].map(x=>`<option value="${x[0]}" ${x[0]===t.lang?'selected':''}>${x[1]}</option>`).join('')}</select></label>
     </div>
+    ${(dest.kind==='image'||dest.kind==='video')?`<div class="two" style="gap:10px">
+      <label>نسبت تصویر<select data-f="t-ar">${['16:9','9:16','1:1','4:3','3:4'].map(x=>`<option ${x===(t.ar||'16:9')?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label>سبک<select data-f="t-style">${[['cinematic','سینمایی'],['photorealistic','واقع‌گرایانه'],['anime','انیمه'],['3D render','سه‌بعدی'],['watercolor illustration','آبرنگ'],['minimal flat design','مینیمال']].map(x=>`<option value="${x[0]}" ${x[0]===(t.style||'cinematic')?'selected':''}>${x[1]}</option>`).join('')}</select></label>
+      ${dest.kind==='video'?`<label>مدت (ثانیه)<select data-f="t-dur">${['3','5','8','10'].map(x=>`<option ${x===(t.dur||'5')?'selected':''}>${x}</option>`).join('')}</select></label>
+      <label>حرکت دوربین<select data-f="t-cam">${[['static shot','ثابت'],['slow dolly in','حرکت آرام به جلو'],['slow pan','چرخش آرام'],['handheld','دوربین روی دست'],['drone shot','پهپادی']].map(x=>`<option value="${x[0]}" ${x[0]===(t.cam||'slow dolly in')?'selected':''}>${x[1]}</option>`).join('')}</select></label>`:''}
+    </div>`:''}
     <label class="row"><input type="checkbox" id="t-struct" data-f="t-struct" ${t.struct?'checked':''}>ساختاردهی بر اساس نوع مقصد</label>
   </div>
   <div class="stack">
     <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>نسخهٔ بهینه برای <span id="t-name">${esc(dest.name)}</span></h3><span class="pill ${status(dest).k}" id="t-st">${esc(status(dest).t)}</span></div>
     <textarea id="t-out" class="out mono" readonly style="min-height:300px"></textarea>
+    <p class="sub" id="t-hint" style="font-size:.85rem;color:var(--warn);margin:0"></p>
     <div class="actions"><button class="btn primary" data-act="tcopy">کپی</button><a class="btn" id="t-open" href="${esc(dest.url)}" target="_blank" rel="noopener noreferrer" data-act="topen">باز کردن ${esc(dest.name)}</a></div>
     <div class="actions"><label style="flex:1;min-width:160px">ذخیره در پروژه<select id="t-proj"><option value="">فقط در فهرست پرامپت‌ها</option>${S.projects.map(j=>`<option value="${j.id}">${esc(j.name)}</option>`).join('')}</select></label><button class="btn" data-act="tsave" style="align-self:end">ذخیره</button></div>
     <p class="sub" style="font-size:.85rem">برای ادامه در پلتفرم دیگر، فقط مقصد را عوض کنید. نسخهٔ بهینه دوباره ساخته می‌شود.</p>
@@ -271,10 +300,17 @@ V.transfer=()=>{
 };
 function refreshOut(){
   const o=$('#t-out');if(!o)return;const t=S.t,p=get(t.dest)||P[0];
-  o.value=optimize(p,t.orig,t.tr,t.lang,t.struct);
+  o.value=optimize(p,t.orig,t.tr,t.lang,t.struct,t);
+  const h=$('#t-hint');if(h)h.textContent=((p.kind==='image'||p.kind==='video')&&/[\u0600-\u06FF]/.test(t.orig)&&!t.tr.trim())?'این سرویس‌ها با پرامپت انگلیسی بهتر کار می‌کنند. اول ترجمهٔ انگلیسی را بگیرید.':'';
   $('#t-name').textContent=p.name;const s=status(p);const st=$('#t-st');st.className='pill '+s.k;st.textContent=s.t;
   const a=$('#t-open');a.href=p.url;a.textContent='باز کردن '+p.name;
 }
+V.media=()=>{
+  const l=all().filter(p=>p.kind==='image'||p.kind==='video');
+  return `<div><h2>تصویر و ویدیو</h2><p class="sub">برای هر سرویس پرامپت آماده می‌کنید و ساخت در سایت رسمی خودش انجام می‌شود.</p></div>
+  <div class="note warn">ساخت تصویر و ویدیو داخل این اپ انجام نمی‌شود، چون به حساب و کلید API هر سرویس نیاز دارد و این نسخه هیچ‌کدام را نمی‌گیرد. ChatGPT و Gemini هم در سایت خودشان تصویر می‌سازند. برای آن‌ها از تب «انتقال پرامپت» استفاده کنید.</div>
+  <div class="grid">${l.map(card).join('')}</div>`;
+};
 V.compare=()=>{
   const c=S.cmp,l=all();
   const yn=(p,b)=>p.badges.includes(b)?'✓':'—';
@@ -358,18 +394,19 @@ document.addEventListener('click',e=>{
 });
 function onField(e){
   const el=e.target,f=el.dataset&&el.dataset.f;if(!f)return;const id=el.dataset.id;
-  if(f==='t-orig')S.t.orig=el.value;else if(f==='t-tr')S.t.tr=el.value;else if(f==='t-dest')S.t.dest=el.value;else if(f==='t-lang')S.t.lang=el.value;else if(f==='t-struct')S.t.struct=el.checked;
+  if(f==='t-orig')S.t.orig=el.value;else if(f==='t-tr')S.t.tr=el.value;else if(f==='t-dest')S.t.dest=el.value;else if(f==='t-lang')S.t.lang=el.value;else if(f==='t-struct')S.t.struct=el.checked;else if(f==='t-ar')S.t.ar=el.value;else if(f==='t-style')S.t.style=el.value;else if(f==='t-dur')S.t.dur=el.value;else if(f==='t-cam')S.t.cam=el.value;
   else if(f==='w-in')S.wsdraft=el.value;else if(f==='w-tier')S.tier=el.value;
   else if(f==='c-prompt')S.cmp.prompt=el.value;
   else if(f==='c-text'||f==='c-rate'||f==='c-note'){const k=S.cmp.cols[id]=S.cmp.cols[id]||{};k[f.slice(2)==='text'?'text':f.slice(2)==='rate'?'rate':'note']=el.value}
   else if(f==='j-notes'){const j=S.projects.find(x=>x.id===id);if(j)j.notes=el.value}
   else if(f==='s-theme'){S.theme=el.value;applyTheme()}
-  save();if(f.startsWith('t-'))refreshOut();
+  save();if(f==='t-dest')render();else if(f.startsWith('t-'))refreshOut();
 }
 document.addEventListener('keydown',e=>{if(e.target.id==='w-in'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();wsend()}});
 document.addEventListener('input',onField);document.addEventListener('change',onField);
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==ui.tab){ui.tab=h;render()}});
 (function(){const h=location.hash.slice(1);if(V[h])ui.tab=h;applyTheme();render()})();
+try{if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)navigator.serviceWorker.register('sw.js').catch(function(){})}catch(e){}
 })();
 </script>
 </body>
