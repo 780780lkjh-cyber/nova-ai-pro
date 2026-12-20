@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مرکز پلتفرم‌های هوش مصنوعی</title>
+<meta name="description" content="مرکز فارسی پلتفرم‌های هوش مصنوعی: انتقال پرامپت، مقایسهٔ خروجی‌ها و یادداشت پروژه‌ها، بدون ورود و بدون کلید API.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap">
+<style>
+/* Layout: compact top bar with a tab strip, one working column that widens to a two-pane grid. Calm green-gray neutrals, one teal accent. */
+:root{
+  color-scheme:light;
+  --bg:#F2F3EF; --surface:#FFFFFF; --surface-2:#E9ECE6; --fg:#17211E; --muted:#5B6862; --line:#D5DAD2;
+  --accent:#0B7A66; --accent-fg:#FFFFFF; --accent-soft:#D6EEE7;
+  --warn:#9A4510; --warn-soft:#F7E3D3; --info:#2F5FA8; --info-soft:#DDE8F6;
+  --tl-s:45%; --tl-bg:88%; --tl-fg:26%;
+  --font:'Vazirmatn',Tahoma,'Segoe UI',system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1513; --surface:#161F1C; --surface-2:#1E2926; --fg:#E6ECE8; --muted:#9AA8A1; --line:#2B3833;
+  --accent:#4CC2A6; --accent-fg:#06201A; --accent-soft:#17352E;
+  --warn:#F0A065; --warn-soft:#3A2515; --info:#8CB3EE; --info-soft:#1B2A42;
+  --tl-s:35%; --tl-bg:22%; --tl-fg:78%; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1513; --surface:#161F1C; --surface-2:#1E2926; --fg:#E6ECE8; --muted:#9AA8A1; --line:#2B3833;
+  --accent:#4CC2A6; --accent-fg:#06201A; --accent-soft:#17352E;
+  --warn:#F0A065; --warn-soft:#3A2515; --info:#8CB3EE; --info-soft:#1B2A42;
+  --tl-s:35%; --tl-bg:22%; --tl-fg:78%; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--font);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:1100px;margin:0 auto}
+header.top{padding:22px 0 14px}
+header.top h1{font-size:clamp(1.4rem,4.5vw,2rem);font-weight:800;margin:0;line-height:1.3;text-wrap:balance}
+header.top p{margin:4px 0 0;color:var(--muted);max-width:62ch}
+nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:8px 0;position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:5;border-bottom:1px solid var(--line);scrollbar-width:thin}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+nav.tabs button{flex:none;font:inherit;font-weight:500;border:1px solid transparent;background:transparent;color:var(--muted);padding:6px 14px;border-radius:8px;cursor:pointer}
+nav.tabs button:hover{color:var(--fg);background:var(--surface-2)}
+nav.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg);font-weight:700}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+main{padding-top:20px;display:flex;flex-direction:column;gap:18px}
+h2{font-size:1.25rem;margin:0;font-weight:800}
+h3{font-size:1.02rem;margin:0;font-weight:700}
+.sub{color:var(--muted);margin:2px 0 0}
+.note{background:var(--info-soft);color:var(--fg);border-radius:8px;padding:10px 14px;font-size:.92rem}
+.note.warn{background:var(--warn-soft)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.ch{display:flex;gap:12px;align-items:center}
+.tile{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-weight:800;font-size:.95rem;font-family:var(--mono);direction:ltr;background:hsl(var(--h) var(--tl-s) var(--tl-bg));color:hsl(var(--h) 55% var(--tl-fg))}
+.pill{display:inline-block;font-size:.78rem;padding:1px 10px;border-radius:99px;background:var(--surface-2);color:var(--muted);font-weight:500}
+.pill.ok{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.pill.stale{background:var(--warn-soft);color:var(--warn);font-weight:700}
+.badges{display:flex;flex-wrap:wrap;gap:6px}
+.b{font-size:.76rem;padding:1px 9px;border-radius:6px;border:1px solid var(--line);color:var(--muted)}
+.b.builtin{background:var(--accent);border-color:transparent;color:var(--accent-fg);font-weight:700}
+.b.api{background:var(--accent-soft);border-color:transparent;color:var(--accent);font-weight:700}
+.b.oauth{background:var(--info-soft);border-color:transparent;color:var(--info);font-weight:700}
+.b.unsupported,.b.paid{background:var(--warn-soft);border-color:transparent;color:var(--warn)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:.88rem}
+dt{color:var(--muted)} dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.btn,button.btn{font:inherit;font-size:.88rem;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:5px 12px;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-fg);font-weight:700}
+.btn.primary:hover{filter:brightness(1.07)}
+.btn.danger{color:var(--warn);border-color:var(--warn)}
+.btn.danger.armed{background:var(--warn);color:var(--surface)}
+.panel{border-top:1px dashed var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px;font-size:.9rem}
+.panel ol{margin:0;padding-inline-start:20px}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:130px;line-height:1.7}
+textarea.out{background:var(--surface-2)}
+label{font-size:.88rem;font-weight:500;display:flex;flex-direction:column;gap:4px}
+label.row{flex-direction:row;align-items:center;gap:8px}
+label.row input{width:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:.86rem;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:3px 13px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.stack{display:flex;flex-direction:column;gap:10px;min-width:0}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:.88rem}
+th,td{padding:8px 12px;text-align:start;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:28px 16px;text-align:center;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px}
+.hist{font-size:.85rem;color:var(--muted)}
+.hist li{margin-bottom:6px;overflow-wrap:anywhere}
+details summary{cursor:pointer;color:var(--accent);font-weight:500;font-size:.9rem}
+.mono{font-family:var(--mono);direction:ltr;text-align:left;font-size:.82rem}
+.chatbox{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow-y:auto;padding:2px}
+.bub{padding:9px 14px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;max-width:92%}
+.bub.u{background:var(--accent-soft);align-self:flex-start}
+.bub.a{background:var(--surface-2);align-self:flex-end}
+#toast{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none;z-index:20}
+#toast span{background:var(--fg);color:var(--bg);padding:6px 16px;border-radius:99px;font-size:.88rem;opacity:0;transition:opacity .2s}
+#toast span.on{opacity:1}
+@media (prefers-reduced-motion:reduce){#toast span{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>مرکز پلتفرم‌های هوش مصنوعی</h1>
+    <p>بدون هیچ ورودی جداگانه. Claude مستقیم با همین حساب شما کار می‌کند و برای بقیهٔ پلتفرم‌ها پرامپت آماده می‌کنید و سایتشان را باز می‌کنید.</p>
+  </header>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
+  <main id="view"></main>
+</div>
+<div id="toast"><span></span></div>
+
+<script>
+(function(){
+'use strict';
+const BADGE={api:'API رسمی',oauth:'OAuth',launcher:'فقط لانچر وب',manual:'انتقال دستی پرامپت',builtin:'بدون ورود، با حساب شما',unsupported:'ارسال خودکار ندارد',paid:'ممکن است اشتراک لازم باشد'};
+const NOAPI='API رسمی برای ارسال پرامپت شناخته‌شده نیست؛ صفحهٔ رسمی را بررسی کنید';
+const P=[
+ {id:'openai',name:'OpenAI / ChatGPT',mono:'OA',hue:160,url:'https://chatgpt.com',kind:'chat',badges:['api','paid','manual'],auth:'ورود وب در چت‌جی‌پی‌تی. API با کلید جدا در پلتفرم OpenAI',api:'دارد (طبق مستندات رسمی). این نسخه از آن استفاده نمی‌کند',features:['گفت‌وگو','کدنویسی','تحلیل فایل','ساخت تصویر'],limits:'بسته به پلن و مدل. در حساب خودتان ببینید'},
+ {id:'gemini',name:'Google Gemini',mono:'GM',hue:215,url:'https://gemini.google.com',kind:'chat',badges:['api','oauth','paid','manual'],auth:'ورود با حساب گوگل. API با کلید یا OAuth گوگل',api:'دارد (Gemini API). این نسخه از آن استفاده نمی‌کند',features:['گفت‌وگو','تحلیل چندرسانه‌ای','کدنویسی'],limits:'بسته به پلن و مدل. در حساب خودتان ببینید'},
+ {id:'aistudio',name:'Google AI Studio',mono:'AS',hue:245,url:'https://aistudio.google.com',kind:'chat',badges:['api','launcher','manual'],auth:'ورود با حساب گوگل. کلید API از همین سایت ساخته می‌شود',api:'کلید Gemini API از اینجا گرفته می‌شود',features:['آزمایش پرامپت','انتخاب مدل','ساخت کلید API'],limits:'سهمیه را در خود سایت ببینید'},
+ {id:'claude',name:'Anthropic Claude',mono:'CL',hue:25,url:'https://claude.ai',kind:'chat',builtin:true,badges:['builtin','manual'],auth:'همین حساب Claude شما. ورود یا کلید جدا لازم نیست',api:'از داخل همین صفحه کار می‌کند. هر پیام از سهمیهٔ حساب خودتان مصرف می‌شود',features:['گفت‌وگو','کدنویسی','ترجمهٔ پرامپت','تحلیل متن'],limits:'طبق سهمیهٔ حساب Claude شما'},
+ {id:'bolt',name:'Bolt.new',mono:'BO',hue:48,url:'https://bolt.new',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Bolt',api:NOAPI,features:['ساخت اپ وب از روی پرامپت','پیش‌نمایش زنده'],limits:'بسته به پلن (توکن یا اعتبار). در حساب خودتان ببینید'},
+ {id:'lovable',name:'Lovable',mono:'LV',hue:335,url:'https://lovable.dev',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Lovable',api:NOAPI,features:['ساخت اپ وب','اتصال به بک‌اند'],limits:'بسته به پلن. در حساب خودتان ببینید'},
+ {id:'replit',name:'Replit Agent',mono:'RP',hue:15,url:'https://replit.com',kind:'builder',badges:['launcher','manual','unsupported','paid'],auth:'ورود مستقیم در وب‌سایت Replit',api:NOAPI,features:['ساخت و اجرای پروژه','میزبانی'],limits:'بسته به پلن. در حساب خودتان ببینید'},
+ {id:'firebase',name:'Firebase Studio',mono:'FS',hue:38,url:'https://studio.firebase.google.com',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود با حساب گوگل در وب‌سایت',api:NOAPI,features:['ساخت اپ با سرویس‌های Firebase'],limits:'در سایت ببینید. وضعیت این سرویس ممکن است تغییر کرده باشد'},
+ {id:'v0',name:'v0 (Vercel)',mono:'V0',hue:270,url:'https://v0.app',kind:'builder',badges:['launcher','manual','api','paid'],auth:'ورود مستقیم در وب‌سایت v0',api:'طبق اطلاع من یک API رسمی وجود دارد و به پلن مناسب نیاز دارد. مستندات را بررسی کنید',features:['ساخت رابط کاربری و اپ','خروجی React'],limits:'بسته به پلن. در حساب خودتان ببینید'},
+ {id:'emergent',name:'Emergent',mono:'EM',hue:190,url:'https://emergent.sh',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Emergent',api:NOAPI,features:['ساخت اپ از روی پرامپت'],limits:'در سایت ببینید'},
+ {id:'rork',name:'Rork',mono:'RK',hue:300,url:'https://rork.com',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Rork',api:NOAPI,features:['ساخت اپ موبایل از روی پرامپت'],limits:'در سایت ببینید'},
+ {id:'anything',name:'Anything',mono:'AN',hue:90,url:'https://www.anything.com',kind:'builder',badges:['launcher','manual','unsupported'],auth:'ورود مستقیم در وب‌سایت Anything',api:NOAPI,features:['ساخت اپ از روی پرامپت'],limits:'در سایت ببینید'},
+ {id:'hf',name:'Hugging Face',mono:'HF',hue:52,url:'https://huggingface.co',kind:'chat',badges:['api','oauth','manual'],auth:'ورود وب. OAuth برای اپ‌ها و توکن دسترسی در تنظیمات حساب',api:'دارد (Inference و Hub). این نسخه از آن استفاده نمی‌کند',features:['مدل‌ها','Spaces','دیتاست‌ها','Inference'],limits:'بسته به مدل و پلن'}
+];
+const STACK={v0:'React + Tailwind CSS + shadcn/ui',bolt:'Vite + React + TypeScript',lovable:'React + TypeScript + Tailwind; add a backend only if the brief needs one',replit:'Pick the simplest stack that fits and list the files you plan to create',firebase:'Use Firebase services (Auth, Firestore) only if the brief needs a backend',rork:'Target: mobile app',emergent:'Pick a sensible stack for the brief',anything:'Pick a sensible stack for the brief'};
+const TABS=[['workspace','فضای کار Claude'],['platforms','پلتفرم‌ها'],['transfer','انتقال پرامپت'],['compare','مقایسه'],['projects','پروژه‌های خارجی'],['settings','تنظیمات']];
+
+const KEY='nova-ai-hub-v1';
+let mem=null;
+const DEF=()=>({conns:{},custom:[],projects:[],prompts:[],cmp:{prompt:'',sel:[],cols:{}},chat:[],convs:[],wsdraft:'',tier:'default',t:{orig:'',tr:'',dest:'openai',lang:'fa',struct:true},theme:'',filter:'all'});
+function load(){let o=null;try{const r=localStorage.getItem(KEY);if(r)o=JSON.parse(r)}catch(e){}if(!o)o=mem;return Object.assign(DEF(),o||{})}
+let S=load();
+const ui={tab:'workspace',confirm:null,busy:false,ctl:null};
+function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=ts=>ts?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium'}).format(ts):'—';
+const uid=()=>Math.random().toString(36).slice(2,9);
+function all(){return P.concat(S.custom.map(c=>({id:c.id,name:c.name,mono:c.name.replace(/[^A-Za-z0-9\u0600-\u06FF]/g,'').slice(0,2).toUpperCase()||'؟',hue:200,url:c.url,kind:'chat',badges:['launcher','manual'],auth:'ورود مستقیم در وب‌سایت خود سرویس',api:'اطلاعاتی ثبت نشده. مستندات سرویس را ببینید',features:['افزوده‌شده توسط شما'],limits:'نامشخص',custom:true})))}
+const get=id=>all().find(p=>p.id===id);
+function status(p){return p.builtin?{k:'ok',t:'متصل به حساب شما'}:{k:'none',t:'فقط لانچر وب'}}
+function safeUrl(u){try{const x=new URL(u);return(x.protocol==='https:'||x.protocol==='http:')?x.href:''}catch(e){return''}}
+let tt;function toast(m){const s=$('#toast span');s.textContent=m;s.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>s.classList.remove('on'),1800)}
+function copy(text,msg){
+  const done=()=>toast(msg||'کپی شد');
+  const fb=()=>{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch(e){toast('کپی نشد. متن را دستی انتخاب کنید')}t.remove()};
+  try{navigator.clipboard.writeText(text).then(done,fb)}catch(e){fb()}
+}
+
+/* ---------- cards ---------- */
+function card(p){
+  const s=status(p);
+  const bd=p.badges.map(b=>`<span class="b ${b}">${BADGE[b]}</span>`).join('');
+  const a=[];
+  if(p.builtin)a.push(`<button class="btn primary" data-act="tab" data-id="workspace">استفاده در فضای کار</button>`);
+  a.push(`<a class="btn ${p.builtin?'':'primary'}" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">باز کردن سایت رسمی</a>`);
+  if(!p.builtin)a.push(`<button class="btn" data-act="totransfer" data-id="${p.id}">ساخت پرامپت برای این سرویس</button>`);
+  if(p.custom)a.push(`<button class="btn danger" data-act="rmcustom" data-id="${p.id}">حذف سرویس</button>`);
+  return `<article class="card" style="--h:${p.hue}"><div class="ch"><span class="tile">${esc(p.mono)}</span><div><h3>${esc(p.name)}</h3><span class="pill ${s.k}">${s.t}</span></div></div><div class="badges">${bd}</div><dl>
+  <dt>دسترسی</dt><dd>${esc(p.auth)}</dd>
+  <dt>وضعیت API</dt><dd>${esc(p.api)}</dd>
+  <dt>امکانات</dt><dd>${p.features.map(esc).join('، ')}</dd>
+  <dt>محدودیت</dt><dd>${esc(p.limits)}</dd></dl>
+  <div class="actions">${a.join('')}</div></article>`;
+}
+
+/* ---------- views ---------- */
+const V={};
+const TIERS=[['quick','سریع'],['default','متعادل'],['complex','عمیق']];
+const RULES='You are helping a Persian-speaking user inside their personal AI workspace. Answer in the language of their latest message unless they ask otherwise. Be clear and concise.';
+let SMP;
+async function getSample(){if(SMP!==undefined)return SMP;try{SMP=await window.claude.use('sample')}catch(e){SMP=null}return SMP}
+function errCopy(c){return({not_granted:'اجازهٔ استفاده از Claude داده نشد',rate_limited:'سقف استفاده پر شده است. کمی بعد دوباره امتحان کنید',session_expired:'نشست تمام شده است. صفحه را دوباره باز کنید',sampling_disabled:'Claude برای این حساب در دسترس نیست',refused:'Claude این درخواست را نپذیرفت',prompt_too_large:'متن خیلی طولانی است'})[c]||'ارسال انجام نشد. دوباره امتحان کنید'}
+V.workspace=()=>{
+  const bub=S.chat.map(m=>`<div class="bub ${m.role==='user'?'u':'a'}">${esc(m.content)}</div>`).join('');
+  const live=ui.busy?'<div class="bub a" id="w-live">در حال فکر کردن…</div>':'';
+  return `<div><h2>فضای کار Claude</h2><p class="sub">پیام شما با همین حساب Claude فرستاده می‌شود. ورود یا کلید جداگانه لازم نیست.</p></div>
+  <div class="note">هر پیام از سهمیهٔ حساب خودتان مصرف می‌شود و بار اول از شما اجازه می‌گیرد. سرویس‌های دیگر بدون ورود در خودشان قابل اتصال نیستند، برای آن‌ها از «انتقال پرامپت» استفاده کنید.</div>
+  <div class="card stack"><div class="chatbox" id="chat">${bub||'<div class="empty">گفت‌وگو را شروع کنید.</div>'}${live}</div>
+  <textarea id="w-in" data-f="w-in" style="min-height:90px" placeholder="پیام خود را بنویسید (Ctrl+Enter برای ارسال)">${esc(S.wsdraft)}</textarea>
+  <div class="actions"><label style="min-width:130px">عمق پاسخ<select id="w-tier" data-f="w-tier">${TIERS.map(x=>`<option value="${x[0]}" ${S.tier===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label>
+  <button class="btn primary" data-act="wsend" ${ui.busy?'disabled':''} style="align-self:end">ارسال</button>
+  ${ui.busy?'<button class="btn" data-act="wstop" style="align-self:end">توقف</button>':''}</div>
+  <div class="actions"><button class="btn" data-act="wcopy">کپی آخرین پاسخ</button><button class="btn" data-act="wtotr">ارسال پاسخ به انتقال پرامپت</button><button class="btn" data-act="wsave">ذخیرهٔ گفت‌وگو</button><button class="btn danger" data-act="wnew">گفت‌وگوی تازه</button></div></div>
+  <div><h3>گفت‌وگوهای ذخیره‌شده</h3>${S.convs.length?`<div class="grid" style="margin-top:10px">${S.convs.map(c=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(c.title)}</b><span class="sub">${fmt(c.ts)}</span></div><div class="actions"><button class="btn" data-act="cvload" data-id="${c.id}">باز کردن</button><button class="btn" data-act="cvcopy" data-id="${c.id}">کپی (Markdown)</button><button class="btn danger" data-act="cvdel" data-id="${c.id}">حذف</button></div></div>`).join('')}</div>`:'<div class="empty" style="margin-top:10px">هنوز گفت‌وگویی ذخیره نشده است.</div>'}</div>`;
+};
+async function wsend(){
+  const inp=$('#w-in');if(!inp||ui.busy)return;const text=inp.value.trim();if(!text)return;
+  const sample=await getSample();if(!sample){toast('گفت‌وگو با Claude فقط داخل claude.ai در دسترس است');return}
+  S.chat.push({role:'user',content:text});S.wsdraft='';ui.busy=true;ui.ctl=new AbortController();save();render();
+  const turns=[{role:'user',content:RULES}].concat(S.chat.slice(-20));
+  try{
+    const r=await sample(turns,{cache:false,modelTier:S.tier,signal:ui.ctl.signal,onText:u=>{const l=$('#w-live');if(l)l.textContent=u.text}});
+    S.chat.push({role:'assistant',content:r.text});
+  }catch(e){
+    if(e&&e.text)S.chat.push({role:'assistant',content:e.text+'\n\n(پاسخ ناتمام ماند)'});
+    if(!e||e.code!=='cancelled')toast(errCopy(e&&e.code));
+  }finally{ui.busy=false;ui.ctl=null;save();if(ui.tab==='workspace'){render();const c=$('#chat');if(c)c.scrollTop=c.scrollHeight}}
+}
+function lastAnswer(){for(let i=S.chat.length-1;i>=0;i--)if(S.chat[i].role==='assistant')return S.chat[i].content;return''}
+async function translate(btn){
+  const o=S.t.orig.trim();if(!o){toast('ابتدا پرامپت را بنویسید');return}
+  const sample=await getSample();if(!sample){toast('گفت‌وگو با Claude فقط داخل claude.ai در دسترس است');return}
+  btn.disabled=true;const old=btn.textContent;btn.textContent='در حال ترجمه…';
+  try{const r=await sample('Translate the following prompt into clear, natural English. Keep its meaning, structure, names and any code unchanged. Reply with the translation only.\n\n'+o,{modelTier:'default'});S.t.tr=r.text.trim();save();const t=$('#t-tr');if(t)t.value=S.t.tr;refreshOut()}
+  catch(e){toast(errCopy(e&&e.code))}
+  btn.disabled=false;btn.textContent=old;
+}
+async function cask(btn){
+  const c=S.cmp;if(!c.prompt.trim()){toast('ابتدا پرامپت را بنویسید');return}
+  const sample=await getSample();if(!sample){toast('گفت‌وگو با Claude فقط داخل claude.ai در دسترس است');return}
+  const ta=$('textarea[data-f="c-text"][data-id="claude"]');if(!ta)return;btn.disabled=true;ta.value='در حال فکر کردن…';
+  try{const r=await sample(c.prompt,{cache:false,onText:u=>{ta.value=u.text}});ta.value=r.text}
+  catch(e){ta.value=(e&&e.text)||'';toast(errCopy(e&&e.code))}
+  (S.cmp.cols.claude=S.cmp.cols.claude||{}).text=ta.value;save();btn.disabled=false;
+}
+V.platforms=()=>{
+  const f=S.filter;const F=[['all','همه'],['api','API رسمی'],['oauth','OAuth'],['launcher','فقط لانچر'],['builtin','بدون ورود']];
+  const l=all().filter(p=>f==='all'||p.badges.includes(f));
+  return `<div><h2>پلتفرم‌های موجود</h2><p class="sub">برچسب‌ها نشان می‌دهند هر سرویس چه نوع یکپارچگی رسمی دارد. اطلاعات API ممکن است تغییر کرده باشد، پیش از تکیه بر آن مستندات رسمی را ببینید.</p></div>
+  <div class="chips" role="group" aria-label="فیلتر">${F.map(x=>`<button class="chip" data-act="filter" data-id="${x[0]}" aria-pressed="${f===x[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="grid">${l.map(card).join('')||'<div class="empty">موردی پیدا نشد.</div>'}</div>
+  <details class="card"><summary>افزودن سرویس دیگر</summary><div class="stack" style="margin-top:10px"><label>نام سرویس<input id="cu-name" maxlength="40"></label><label>آدرس سایت رسمی<input id="cu-url" class="mono" placeholder="https://" maxlength="200"></label><div><button class="btn primary" data-act="addcustom">افزودن</button></div></div></details>`;
+};
+function optimize(p,o,tr,lang,struct){
+  o=o.trim();tr=tr.trim();if(!o&&!tr)return'';
+  const L={fa:'Reply in Persian (Farsi).',en:'Reply in English.',both:'Reply in English, then add a short Persian summary.'}[lang];
+  const fa=/[\u0600-\u06FF]/.test(o);
+  const brief=tr?`${tr}\n\n(Original Persian brief, for reference:)\n${o}`:(fa?`${o}\n\n(The brief above is in Persian. Interpret it faithfully and keep its intent.)`:o);
+  if(!struct)return`${brief}\n\n${L}`;
+  if(p.id==='claude')return`<task>\n${brief}\n</task>\n\n<requirements>\n- ${L}\n- Ask a short question first if something important is unclear.\n</requirements>`;
+  if(p.id==='hf')return`${brief}\n\n${L}`;
+  if(p.kind==='builder'){
+    const ui=fa?'\n- The interface text is Persian and the layout is right-to-left (RTL).':'';
+    return`## Goal\n${brief}\n\n## Requirements\n- ${L}\n- Start with a short plan, then build.${ui}\n- Do not guess on unclear points; list your assumptions.\n\n## Stack hint (suggestion)\n${STACK[p.id]||'Pick a sensible stack for the brief'}\n\n## Deliverable\nA working first version I can run and then refine step by step.`;
+  }
+  return`## Task\n${brief}\n\n## Requirements\n- ${L}\n- State your assumptions before answering.\n\n## Output format\nClear sections with short headings.`;
+}
+V.transfer=()=>{
+  const t=S.t,dest=get(t.dest)||P[0];
+  return `<div><h2>انتقال پرامپت</h2><p class="sub">پرامپت را اینجا بنویسید، برای مقصد بهینه کنید، کپی کنید و در سایت رسمی بچسبانید. ارسال خودکار فقط برای Claude در «فضای کار» وجود دارد و متن اصلی شما همیشه دست‌نخورده می‌ماند.</p></div>
+  <div class="two"><div class="stack">
+    <label>پرامپت اصلی (فارسی یا هر زبان)<textarea id="t-orig" data-f="t-orig">${esc(t.orig)}</textarea></label>
+    <label>ترجمهٔ انگلیسی (اختیاری)<textarea id="t-tr" data-f="t-tr" style="min-height:80px" placeholder="ترجمه را اینجا بگذارید یا با دکمهٔ زیر از Claude بگیرید.">${esc(t.tr)}</textarea></label>
+    <div><button class="btn" data-act="translate">ترجمهٔ انگلیسی با Claude</button></div>
+    <div class="two" style="gap:10px">
+      <label>پلتفرم مقصد<select id="t-dest" data-f="t-dest">${all().map(p=>`<option value="${p.id}" ${p.id===t.dest?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label>زبان پاسخ<select id="t-lang" data-f="t-lang">${[['fa','فارسی'],['en','English'],['both','English و خلاصهٔ فارسی']].map(x=>`<option value="${x[0]}" ${x[0]===t.lang?'selected':''}>${x[1]}</option>`).join('')}</select></label>
+    </div>
+    <label class="row"><input type="checkbox" id="t-struct" data-f="t-struct" ${t.struct?'checked':''}>ساختاردهی بر اساس نوع مقصد</label>
+  </div>
+  <div class="stack">
+    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><h3>نسخهٔ بهینه برای <span id="t-name">${esc(dest.name)}</span></h3><span class="pill ${status(dest).k}" id="t-st">${esc(status(dest).t)}</span></div>
+    <textarea id="t-out" class="out mono" readonly style="min-height:300px"></textarea>
+    <div class="actions"><button class="btn primary" data-act="tcopy">کپی</button><a class="btn" id="t-open" href="${esc(dest.url)}" target="_blank" rel="noopener noreferrer" data-act="topen">باز کردن ${esc(dest.name)}</a></div>
+    <div class="actions"><label style="flex:1;min-width:160px">ذخیره در پروژه<select id="t-proj"><option value="">فقط در فهرست پرامپت‌ها</option>${S.projects.map(j=>`<option value="${j.id}">${esc(j.name)}</option>`).join('')}</select></label><button class="btn" data-act="tsave" style="align-self:end">ذخیره</button></div>
+    <p class="sub" style="font-size:.85rem">برای ادامه در پلتفرم دیگر، فقط مقصد را عوض کنید. نسخهٔ بهینه دوباره ساخته می‌شود.</p>
+  </div></div>
+  <div><h3>پرامپت‌های ذخیره‌شده</h3>
+  ${S.prompts.length?`<div class="grid" style="margin-top:10px">${S.prompts.map(r=>`<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc((get(r.provider)||{name:'؟'}).name)}</b><span class="sub">${fmt(r.ts)}</span></div><div class="hist" style="max-height:5.2em;overflow:hidden">${esc(r.original)}</div><div class="actions"><button class="btn" data-act="pcopy" data-id="${r.id}">کپی</button><button class="btn" data-act="pload" data-id="${r.id}">ویرایش دوباره</button><button class="btn danger" data-act="pdel" data-id="${r.id}">حذف</button></div></div>`).join('')}</div>`:'<div class="empty" style="margin-top:10px">هنوز پرامپتی ذخیره نشده است.</div>'}</div>`;
+};
+function refreshOut(){
+  const o=$('#t-out');if(!o)return;const t=S.t,p=get(t.dest)||P[0];
+  o.value=optimize(p,t.orig,t.tr,t.lang,t.struct);
+  $('#t-name').textContent=p.name;const s=status(p);const st=$('#t-st');st.className='pill '+s.k;st.textContent=s.t;
+  const a=$('#t-open');a.href=p.url;a.textContent='باز کردن '+p.name;
+}
+V.compare=()=>{
+  const c=S.cmp,l=all();
+  const yn=(p,b)=>p.badges.includes(b)?'✓':'—';
+  return `<div><h2>مقایسهٔ پلتفرم‌ها</h2><p class="sub">جدول زیر یکپارچگی رسمی هر سرویس را نشان می‌دهد. پایین‌تر خروجی‌هایی را که خودتان از هر سرویس گرفته‌اید کنار هم می‌گذارید.</p></div>
+  <div class="tablewrap"><table><thead><tr><th>پلتفرم</th><th>API رسمی</th><th>OAuth</th><th>لانچر وب</th><th>ارسال خودکار</th><th>اتصال</th></tr></thead><tbody>${l.map(p=>`<tr><td><b>${esc(p.name)}</b></td><td>${yn(p,'api')}</td><td>${yn(p,'oauth')}</td><td>${yn(p,'launcher')}</td><td>${p.builtin?'دارد':'ندارد'}</td><td>${esc(status(p).t)}</td></tr>`).join('')}</tbody></table></div>
+  <div class="card"><h3>مقایسهٔ خروجی‌ها</h3>
+  <label>پرامپتی که به همه دادید<textarea id="c-prompt" data-f="c-prompt" style="min-height:70px">${esc(c.prompt)}</textarea></label>
+  <div><p class="sub" style="margin:0 0 6px">تا چهار سرویس انتخاب کنید:</p><div class="chips">${l.map(p=>`<button class="chip" data-act="csel" data-id="${p.id}" aria-pressed="${c.sel.includes(p.id)}">${esc(p.name)}</button>`).join('')}</div></div>
+  ${c.sel.length?`<div class="cols">${c.sel.map(id=>{const p=get(id);if(!p)return'';const k=c.cols[id]||{};return `<div class="stack"><b>${esc(p.name)}</b><textarea data-f="c-text" data-id="${id}" placeholder="خروجی را اینجا بچسبانید" style="min-height:220px">${esc(k.text)}</textarea>${id==='claude'?'<button class="btn" data-act="cask">دریافت پاسخ از Claude</button>':''}<label>امتیاز<select data-f="c-rate" data-id="${id}"><option value="">—</option>${[1,2,3,4,5].map(n=>`<option value="${n}" ${String(k.rate)===String(n)?'selected':''}>${n.toLocaleString('fa-IR')}</option>`).join('')}</select></label><input data-f="c-note" data-id="${id}" value="${esc(k.note)}" placeholder="یادداشت" maxlength="200"></div>`}).join('')}</div><div><button class="btn primary" data-act="ccopy">کپی خلاصه (Markdown)</button></div>`:'<div class="empty">سرویس‌ها را انتخاب کنید تا ستون خروجی‌شان باز شود.</div>'}</div>`;
+};
+V.projects=()=>{
+  return `<div><h2>پروژه‌های خارجی</h2><p class="sub">یادداشت‌ها، پیوندها و تاریخچهٔ پرامپت هر پروژه فقط روی همین مرورگر ذخیره می‌شود. با داده‌های واقعی سرویس‌ها همگام نمی‌شود.</p></div>
+  <details class="card" ${S.projects.length?'':'open'}><summary>پروژهٔ جدید</summary><div class="stack" style="margin-top:10px">
+    <div class="two" style="gap:10px"><label>سرویس<select id="pj-prov">${all().map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></label><label>نام پروژه<input id="pj-name" maxlength="80"></label></div>
+    <label>توضیح<input id="pj-desc" maxlength="200"></label><label>آدرس پروژه در سرویس (اختیاری)<input id="pj-url" class="mono" placeholder="https://" maxlength="300"></label>
+    <div><button class="btn primary" data-act="addproj">افزودن</button></div></div></details>
+  ${S.projects.length?`<div class="grid">${S.projects.map(j=>{const p=get(j.provider)||{name:'؟',mono:'؟',hue:200};const u=safeUrl(j.url);const arm=ui.confirm===j.id;
+    return `<article class="card" style="--h:${p.hue}"><div class="ch"><span class="tile">${esc(p.mono)}</span><div><h3>${esc(j.name)}</h3><span class="pill ${p.id?status(p).k:'none'}">${esc(p.name)}</span></div></div>
+    ${j.desc?`<p style="margin:0">${esc(j.desc)}</p>`:''}
+    <dl><dt>آخرین دسترسی</dt><dd>${fmt(j.last)}</dd><dt>پیوند</dt><dd>${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" data-act="jopen" data-id="${j.id}" class="mono">${esc(u)}</a>`:'—'}</dd></dl>
+    <label>یادداشت‌ها<textarea data-f="j-notes" data-id="${j.id}" style="min-height:90px">${esc(j.notes)}</textarea></label>
+    <details><summary>تاریخچهٔ پرامپت (${(j.history||[]).length.toLocaleString('fa-IR')})</summary><ul class="hist">${(j.history||[]).map(h=>`<li>${fmt(h.ts)}: ${esc(h.text.slice(0,160))}</li>`).join('')||'<li>خالی</li>'}</ul></details>
+    <div class="actions"><button class="btn danger ${arm?'armed':''}" data-act="jdel" data-id="${j.id}">${arm?'تأیید حذف':'حذف پروژه'}</button></div></article>`}).join('')}</div>`:'<div class="empty">هنوز پروژه‌ای ندارید.</div>'}`;
+};
+V.settings=()=>{
+  return `<div><h2>تنظیمات اتصال</h2></div>
+  <div class="two"><div class="card"><h3>امنیت و حریم خصوصی</h3><ul class="hist" style="font-size:.92rem;color:var(--fg);padding-inline-start:18px;margin:0">
+    <li>هیچ ورودی، رمز عبور، کلید API یا توکنی در این صفحه گرفته یا ذخیره نمی‌شود.</li>
+    <li>Claude با حساب خود شما کار می‌کند و مصرف آن از سهمیهٔ همان حساب است. بار اول اجازه می‌پرسد.</li>
+    <li>برای بقیهٔ سرویس‌ها فقط سایت رسمی باز می‌شود. مرورگر شما همان‌جا وارد حساب خودتان است و این صفحه چیزی از آن نمی‌بیند.</li>
+    <li>گفت‌وگوها، پرامپت‌ها و پروژه‌ها فقط در همین مرورگر ذخیره می‌شوند.</li></ul></div>
+  <div class="card stack"><h3>ظاهر</h3><label>پوسته<select id="s-theme" data-f="s-theme">${[['','طبق دستگاه'],['light','روشن'],['dark','تیره']].map(x=>`<option value="${x[0]}" ${S.theme===x[0]?'selected':''}>${x[1]}</option>`).join('')}</select></label></div></div>
+  <div class="card stack"><h3>پشتیبان‌گیری</h3><p class="sub" style="margin:0">داده‌ها فقط در همین مرورگر هستند. متن زیر را کپی و نگه دارید، یا متن پشتیبان قبلی را بچسبانید و بازیابی کنید.</p>
+  <textarea id="s-json" class="mono" style="min-height:150px" spellcheck="false"></textarea>
+  <div class="actions"><button class="btn primary" data-act="bexport">ساخت و کپی پشتیبان</button><button class="btn" data-act="bimport">بازیابی از متن</button><button class="btn danger ${ui.confirm==='reset'?'armed':''}" data-act="reset">${ui.confirm==='reset'?'تأیید پاک‌سازی همه چیز':'پاک‌سازی همهٔ داده‌ها'}</button></div></div>`;
+};
+
+/* ---------- render ---------- */
+function applyTheme(){if(S.theme)document.documentElement.setAttribute('data-theme',S.theme);else document.documentElement.removeAttribute('data-theme')}
+function render(){
+  $('#tabs').innerHTML=TABS.map(t=>`<button role="tab" data-act="tab" data-id="${t[0]}" aria-selected="${ui.tab===t[0]}">${t[1]}</button>`).join('');
+  $('#view').innerHTML=V[ui.tab]();
+  if(ui.tab==='transfer')refreshOut();
+}
+function go(t){ui.tab=t;ui.open=null;ui.confirm=null;try{history.replaceState(null,'','#'+t)}catch(e){}render();window.scrollTo(0,0)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;
+  const a=el.dataset.act,id=el.dataset.id;
+  if(a==='tab'){go(id);return}
+  if(a==='filter'){S.filter=id;save();render();return}
+  if(a==='wsend'){wsend();return}
+  if(a==='wstop'){if(ui.ctl)ui.ctl.abort();return}
+  if(a==='wcopy'){const v=lastAnswer();if(v)copy(v);else toast('هنوز پاسخی نیست');return}
+  if(a==='wtotr'){const v=lastAnswer();if(!v){toast('هنوز پاسخی نیست');return}S.t.orig=v;S.t.tr='';save();go('transfer');return}
+  if(a==='wsave'){if(!S.chat.length){toast('گفت‌وگویی نیست');return}const f=S.chat.find(m=>m.role==='user');S.convs.unshift({id:uid(),ts:Date.now(),title:f.content.slice(0,50),turns:S.chat.slice()});save();render();toast('ذخیره شد');return}
+  if(a==='wnew'){if(ui.busy)return;S.chat=[];save();render();return}
+  if(a==='cvload'){const c=S.convs.find(x=>x.id===id);if(c&&!ui.busy){S.chat=c.turns.slice();save();render();window.scrollTo(0,0)}return}
+  if(a==='cvcopy'){const c=S.convs.find(x=>x.id===id);if(c)copy(c.turns.map(m=>(m.role==='user'?'**شما:** ':'**Claude:** ')+m.content).join('\n\n'),'کپی شد');return}
+  if(a==='cvdel'){S.convs=S.convs.filter(x=>x.id!==id);save();render();return}
+  if(a==='translate'){translate(el);return}
+  if(a==='cask'){cask(el);return}
+  if(a==='totransfer'){S.t.dest=id;save();go('transfer');return}
+  if(a==='addcustom'){const n=$('#cu-name').value.trim(),u=safeUrl($('#cu-url').value.trim());if(!n||!u){toast('نام و آدرس معتبر لازم است');return}S.custom.push({id:'c'+uid(),name:n,url:u});save();render();toast('سرویس افزوده شد');return}
+  if(a==='rmcustom'){S.custom=S.custom.filter(c=>c.id!==id);delete S.conns[id];S.projects=S.projects.filter(j=>j.provider!==id);save();render();return}
+  if(a==='tcopy'){const v=$('#t-out').value;if(v)copy(v);else toast('ابتدا پرامپت را بنویسید');return}
+  if(a==='topen'){return}
+  if(a==='tsave'){const v=$('#t-out').value;if(!v){toast('ابتدا پرامپت را بنویسید');return}const r={id:uid(),ts:Date.now(),original:S.t.orig,provider:S.t.dest,optimized:v};S.prompts.unshift(r);const pj=S.projects.find(j=>j.id===$('#t-proj').value);if(pj){(pj.history=pj.history||[]).unshift({ts:r.ts,text:S.t.orig});pj.last=Date.now()}save();render();toast('ذخیره شد');return}
+  if(a==='pcopy'){const r=S.prompts.find(x=>x.id===id);if(r)copy(r.optimized);return}
+  if(a==='pload'){const r=S.prompts.find(x=>x.id===id);if(r){S.t.orig=r.original;S.t.dest=r.provider;save();render();window.scrollTo(0,0)}return}
+  if(a==='pdel'){S.prompts=S.prompts.filter(x=>x.id!==id);save();render();return}
+  if(a==='csel'){const s=S.cmp.sel;const i=s.indexOf(id);if(i>=0)s.splice(i,1);else if(s.length<4)s.push(id);else{toast('حداکثر چهار سرویس');return}save();render();return}
+  if(a==='ccopy'){const c=S.cmp;let m=`# مقایسهٔ خروجی‌ها\n\n**پرامپت:** ${c.prompt}\n`;c.sel.forEach(i=>{const p=get(i),k=c.cols[i]||{};m+=`\n## ${p?p.name:i}${k.rate?` (امتیاز ${k.rate}/5)`:''}\n${k.note?`_${k.note}_\n\n`:''}${k.text||''}\n`});copy(m,'خلاصه کپی شد');return}
+  if(a==='addproj'){const n=$('#pj-name').value.trim();if(!n){toast('نام پروژه لازم است');return}const u=$('#pj-url').value.trim();if(u&&!safeUrl(u)){toast('آدرس معتبر نیست');return}S.projects.unshift({id:uid(),provider:$('#pj-prov').value,name:n,desc:$('#pj-desc').value.trim(),url:u,notes:'',history:[],last:Date.now()});save();render();toast('پروژه افزوده شد');return}
+  if(a==='jopen'){const j=S.projects.find(x=>x.id===id);if(j){j.last=Date.now();save()}return}
+  if(a==='jdel'){if(ui.confirm===id){S.projects=S.projects.filter(j=>j.id!==id);ui.confirm=null;save();render()}else{ui.confirm=id;render()}return}
+  if(a==='bexport'){const t=$('#s-json');t.value=JSON.stringify(S);t.select();copy(t.value,'پشتیبان کپی شد');return}
+  if(a==='bimport'){try{const o=JSON.parse($('#s-json').value);if(typeof o!=='object'||!o||Array.isArray(o))throw 0;S=Object.assign(DEF(),o);save();applyTheme();render();toast('بازیابی شد')}catch(x){toast('متن پشتیبان معتبر نیست')}return}
+  if(a==='reset'){if(ui.confirm==='reset'){S=DEF();ui.confirm=null;save();applyTheme();render();toast('همه چیز پاک شد')}else{ui.confirm='reset';render()}return}
+});
+function onField(e){
+  const el=e.target,f=el.dataset&&el.dataset.f;if(!f)return;const id=el.dataset.id;
+  if(f==='t-orig')S.t.orig=el.value;else if(f==='t-tr')S.t.tr=el.value;else if(f==='t-dest')S.t.dest=el.value;else if(f==='t-lang')S.t.lang=el.value;else if(f==='t-struct')S.t.struct=el.checked;
+  else if(f==='w-in')S.wsdraft=el.value;else if(f==='w-tier')S.tier=el.value;
+  else if(f==='c-prompt')S.cmp.prompt=el.value;
+  else if(f==='c-text'||f==='c-rate'||f==='c-note'){const k=S.cmp.cols[id]=S.cmp.cols[id]||{};k[f.slice(2)==='text'?'text':f.slice(2)==='rate'?'rate':'note']=el.value}
+  else if(f==='j-notes'){const j=S.projects.find(x=>x.id===id);if(j)j.notes=el.value}
+  else if(f==='s-theme'){S.theme=el.value;applyTheme()}
+  save();if(f.startsWith('t-'))refreshOut();
+}
+document.addEventListener('keydown',e=>{if(e.target.id==='w-in'&&e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();wsend()}});
+document.addEventListener('input',onField);document.addEventListener('change',onField);
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(V[h]&&h!==ui.tab){ui.tab=h;render()}});
+(function(){const h=location.hash.slice(1);if(V[h])ui.tab=h;applyTheme();render()})();
+})();
+</script>
+</body>
+</html>
